@@ -71,51 +71,27 @@ document.addEventListener('DOMContentLoaded', function () {
   const navCheckbox = document.getElementById('nav__checkbox');
   const navBackdrop = document.querySelector('.nav__backdrop');
   const navToggle = document.querySelector('.nav__toggle');
+  const navMenu = document.getElementById('site-navigation');
 
-  if (navCheckbox) {
-    const closeMenu = () => {
-      navCheckbox.checked = false;
-      document.body.classList.remove('menu-open');
+  if (navCheckbox && navToggle && navMenu) {
+    const setMenuOpen = (open) => {
+      navCheckbox.checked = open;
+      navMenu.inert = !open;
+      navToggle.setAttribute('aria-expanded', String(open));
+      document.body.classList.toggle('menu-open', open);
+      if (open) navMenu.querySelector('a')?.focus();
+      else navToggle.focus();
     };
-
-    document.querySelectorAll('.nav__menu a').forEach(link => {
-      link.addEventListener('click', () => {
-        closeMenu();
-      });
+    navToggle.addEventListener('click', () => setMenuOpen(!navCheckbox.checked));
+    navMenu.addEventListener('click', (event) => {
+      if (event.target.closest('a')) setMenuOpen(false);
     });
-
-    if (navBackdrop) {
-      navBackdrop.addEventListener('click', (e) => {
-        e.preventDefault();
-        closeMenu();
-      });
-    }
-
-    if (navToggle) {
-      navToggle.addEventListener('click', () => {
-        setTimeout(() => {
-          if (navCheckbox.checked) {
-            document.body.classList.add('menu-open');
-          } else {
-            document.body.classList.remove('menu-open');
-          }
-        }, 15);
-      });
-    }
-
-    navCheckbox.addEventListener('change', () => {
-      if (navCheckbox.checked) {
-        document.body.classList.add('menu-open');
-      } else {
-        document.body.classList.remove('menu-open');
-      }
+    navBackdrop?.addEventListener('click', (event) => {
+      event.preventDefault();
+      setMenuOpen(false);
     });
-
-    // Escape toets om hamburger drawer te sluiten
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && navCheckbox.checked) {
-        closeMenu();
-      }
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && navCheckbox.checked) setMenuOpen(false);
     });
   }
 
